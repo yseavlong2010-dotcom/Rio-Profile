@@ -1,65 +1,101 @@
 // ==========================================
-// 1. DỰ PHÒNG ẢNH AVATAR TỪ GOOGLE DRIVE
+// 1. AVATAR VIDEO KIỂU TELEGRAM + DỰ PHÒNG ẢNH
 // ==========================================
-const avatarImg = document.getElementById("avatar-img");
 const DRIVE_ID = "1Zs2eR28v1IDJj8Kw4o53a9gPk97prnTp";
-let avatarFallbackStep = 0;
+const avatarVideo = document.getElementById("avatar-video");
+const avatarFallback = document.getElementById("avatar-fallback");
+const lightbox = document.getElementById("avatar-lightbox");
+const lightboxVideo = document.getElementById("lightbox-video");
+const lightboxFallback = document.getElementById("lightbox-fallback");
+const lightboxMuteBtn = document.getElementById("lightbox-mute");
 
-avatarImg.addEventListener("error", () => {
-  avatarFallbackStep += 1;
-  if (avatarFallbackStep === 1) {
-    avatarImg.src = `https://drive.google.com/thumbnail?id=${DRIVE_ID}&sz=w800`;
-  } else if (avatarFallbackStep === 2) {
-    avatarImg.src =
-      "https://ui-avatars.com/api/?name=Rio&background=181826&color=ffffff&size=256&bold=true";
+let hasVideoAvatar = true;
+
+function switchAvatarToImage() {
+  hasVideoAvatar = false;
+  avatarVideo.classList.add("is-hidden");
+  avatarFallback.classList.remove("is-hidden");
+  lightboxVideo.classList.add("is-hidden");
+  lightboxFallback.classList.remove("is-hidden");
+  lightboxMuteBtn.classList.add("is-hidden");
+}
+
+// Nếu chưa up file avatar.mp4 thì tự chuyển sang ảnh Google Drive
+const videoSource = avatarVideo.querySelector("source");
+videoSource.addEventListener("error", switchAvatarToImage);
+avatarVideo.addEventListener("error", switchAvatarToImage);
+
+// Dự phòng thêm nếu ảnh Drive chính lỗi
+let imgFallbackStep = 0;
+function handleImageFallback(imgEl) {
+  imgEl.addEventListener("error", () => {
+    imgFallbackStep += 1;
+    if (imgFallbackStep <= 2) {
+      imgEl.src = `https://drive.google.com/thumbnail?id=${DRIVE_ID}&sz=w800`;
+    } else {
+      imgEl.src =
+        "https://ui-avatars.com/api/?name=Rio&background=12131a&color=ffffff&size=256&bold=true";
+    }
+  });
+}
+handleImageFallback(avatarFallback);
+handleImageFallback(lightboxFallback);
+
+// Chạm vào avatar để phóng to giống Telegram
+document.getElementById("avatar-trigger").addEventListener("click", () => {
+  lightbox.classList.add("open");
+  if (hasVideoAvatar) {
+    lightboxVideo.currentTime = avatarVideo.currentTime || 0;
+    lightboxVideo.play().catch(() => {});
   }
 });
 
+function closeLightbox() {
+  lightbox.classList.remove("open");
+  lightboxVideo.pause();
+  lightboxVideo.muted = true;
+  lightboxMuteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i> Tiếng';
+}
+
+document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+
+lightboxMuteBtn.addEventListener("click", () => {
+  lightboxVideo.muted = !lightboxVideo.muted;
+  lightboxMuteBtn.innerHTML = lightboxVideo.muted
+    ? '<i class="fa-solid fa-volume-xmark"></i> Tiếng'
+    : '<i class="fa-solid fa-volume-high"></i> Tắt tiếng';
+});
+
 // ==========================================
-// 2. ĐỒNG HỒ THỜI GIAN THỰC (GIỜ VIỆT NAM)
+// 2. ĐỒNG HỒ GỌN GIỜ VIỆT NAM
 // ==========================================
 function updateClock() {
   const now = new Date();
-  const timeStr = now.toLocaleTimeString("vi-VN", {
+  document.getElementById("live-clock").textContent = now.toLocaleTimeString("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
     hour12: false,
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
   });
-  const hourVN = Number(
-    now.toLocaleTimeString("en-GB", {
-      timeZone: "Asia/Ho_Chi_Minh",
-      hour: "2-digit",
-      hour12: false,
-    })
-  );
-
-  document.getElementById("live-clock").textContent = timeStr;
-  const icon = document.getElementById("time-icon");
-  if (hourVN >= 6 && hourVN < 18) {
-    icon.className = "fa-solid fa-sun";
-    icon.style.color = "#fbbf24";
-  } else {
-    icon.className = "fa-solid fa-moon";
-    icon.style.color = "#a5b4fc";
-  }
 }
 updateClock();
-setInterval(updateClock, 1000);
+setInterval(updateClock, 10000);
 
 // ==========================================
-// 3. ĐẾM LƯỢT XEM GỐC 8203 + CHECK THEO IP
+// 3. ĐẾM LƯỢT XEM GỐC 8203 + CHECK IP
 // ==========================================
 const BASE_VIEWS = 8203;
 const COUNTER_NAMESPACE = "rio-profile-rioysl";
 const COUNTER_KEY = "unique-ip-views";
-let currentIpStatus = "Đang xác thực...";
+let currentIpStatus = "Đang xác thực IP...";
 let targetViews = BASE_VIEWS;
 let introFinished = !document.body.classList.contains("intro-active");
 let viewsReady = false;
 
-function animateCount(el, start, end, duration = 1100) {
+function animateCount(el, start, end, duration = 1000) {
   const t0 = performance.now();
   function tick(now) {
     const p = Math.min((now - t0) / duration, 1);
@@ -72,18 +108,17 @@ function animateCount(el, start, end, duration = 1100) {
 
 function tryPlayViewAnimation() {
   if (!introFinished || !viewsReady) return;
-  const viewEl = document.getElementById("view-count");
-  animateCount(viewEl, BASE_VIEWS, targetViews);
+  animateCount(document.getElementById("view-count"), BASE_VIEWS, targetViews);
 }
 
 window.addEventListener("rio:intro-done", () => {
   introFinished = true;
   tryPlayViewAnimation();
+  if (hasVideoAvatar) avatarVideo.play().catch(() => {});
 });
 
 async function initIpViewCounter() {
   let ip = "unknown";
-
   try {
     const res = await fetch("https://api.ipify.org?format=json");
     const data = await res.json();
@@ -125,173 +160,163 @@ async function initIpViewCounter() {
   const masked = ip.includes(".")
     ? ip.split(".").slice(0, 2).join(".") + ".***.***"
     : "Đã xác thực";
-  currentIpStatus = isNewIp ? `${masked} (+1 lượt mới)` : `${masked} (Đã ghi nhận)`;
+  currentIpStatus = isNewIp ? `IP ${masked} • +1 lượt mới` : `IP ${masked} • Đã ghi nhận`;
 
   tryPlayViewAnimation();
 }
 initIpViewCounter();
 
 // ==========================================
-// 4. TOAST, COPY @RIOYSL, THÔNG BÁO & MENU
+// 4. TOAST, COPY @RIOYSL, CHIA SẺ & XEM IP
 // ==========================================
-let toastTimeout;
+let toastTimer;
 function showToast(msg) {
   const toast = document.getElementById("toast");
   toast.textContent = msg;
   toast.classList.add("show");
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => toast.classList.remove("show"), 2300);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
 }
 
-async function copyText(text, successMsg) {
+document.getElementById("copy-handle-btn").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(text);
-    showToast(successMsg);
+    await navigator.clipboard.writeText("@Rioysl");
+    showToast("Đã sao chép @Rioysl");
   } catch {
-    showToast(text);
+    showToast("@Rioysl");
   }
-}
-
-document.getElementById("copy-handle-btn").addEventListener("click", () => {
-  copyText("@Rioysl", "Đã sao chép @Rioysl");
 });
 
-const modalBackdrop = document.getElementById("modal-backdrop");
-const modalTitle = document.getElementById("modal-title");
-const modalContent = document.getElementById("modal-content");
-const notifDot = document.getElementById("notif-dot");
-
-function openModal(title, html) {
-  modalTitle.textContent = title;
-  modalContent.innerHTML = html;
-  modalBackdrop.classList.add("open");
-}
-
-function closeModal() {
-  modalBackdrop.classList.remove("open");
-}
-
-document.getElementById("modal-close").addEventListener("click", closeModal);
-modalBackdrop.addEventListener("click", (e) => {
-  if (e.target === modalBackdrop) closeModal();
+document.getElementById("share-btn").addEventListener("click", async () => {
+  const url = window.location.href;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Rio • @Rioysl", url });
+      return;
+    } catch {}
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast("Đã sao chép liên kết trang");
+  } catch {
+    showToast(url);
+  }
 });
 
-document.getElementById("notif-btn").addEventListener("click", () => {
-  if (notifDot) notifDot.style.display = "none";
-  openModal(
-    "Thông báo từ Rio",
-    `
-      <p>Chào mừng bạn ghé thăm trang chính thức của <strong>Rio</strong>.</p>
-      <p>Nhấn nút <strong>Tham gia nhóm Telegram</strong> bên ngoài để vào cộng đồng hoặc nhắn trực tiếp qua <strong>@Rioysl</strong>.</p>
-      <div class="ip-box">
-        <span>Trạng thái IP:</span>
-        <strong>${currentIpStatus}</strong>
-      </div>
-    `
-  );
-});
-
-document.getElementById("menu-btn").addEventListener("click", () => {
-  openModal(
-    "Tiện ích nhanh",
-    `
-      <button class="modal-action-btn" id="menu-copy-user" type="button">
-        <i class="fa-brands fa-telegram"></i> Sao chép @Rioysl
-      </button>
-      <button class="modal-action-btn" id="menu-share-link" type="button">
-        <i class="fa-solid fa-share-nodes"></i> Chia sẻ trang này
-      </button>
-      <a class="modal-action-btn" href="https://t.me/+AkHzMcYfN2VhYTVl" target="_blank" rel="noopener noreferrer">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i> Mở nhóm Telegram
-      </a>
-    `
-  );
-
-  document.getElementById("menu-copy-user").addEventListener("click", () => {
-    copyText("@Rioysl", "Đã sao chép @Rioysl");
-    closeModal();
-  });
-
-  document.getElementById("menu-share-link").addEventListener("click", async () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "Rio • @Rioysl", url });
-        closeModal();
-        return;
-      } catch {}
-    }
-    copyText(url, "Đã sao chép link trang");
-    closeModal();
-  });
+document.getElementById("ip-info-btn").addEventListener("click", () => {
+  showToast(currentIpStatus);
 });
 
 // ==========================================
-// 5. TRÌNH PHÁT NHẠC GÓC PHẢI
+// 5. TRÌNH PHÁT NHẠC CỔ ĐIỂN (THẺ 3)
 // ==========================================
 const audio = document.getElementById("bg-music");
-const musicBtn = document.getElementById("music-toggle");
-const musicIcon = document.getElementById("music-icon");
-const musicDots = document.getElementById("music-dots");
+const playBtn = document.getElementById("play-btn");
+const playIcon = document.getElementById("play-icon");
+const muteBtn = document.getElementById("mute-btn");
+const muteIcon = document.getElementById("mute-icon");
+const seekBar = document.getElementById("seek-bar");
+const currentTimeEl = document.getElementById("current-time");
+const durationTimeEl = document.getElementById("duration-time");
+const soundBars = document.getElementById("sound-bars");
 
-musicBtn.addEventListener("click", async () => {
+function formatTime(sec) {
+  if (!isFinite(sec)) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+audio.addEventListener("loadedmetadata", () => {
+  durationTimeEl.textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener("timeupdate", () => {
+  if (!audio.duration) return;
+  seekBar.value = (audio.currentTime / audio.duration) * 100;
+  currentTimeEl.textContent = formatTime(audio.currentTime);
+});
+
+seekBar.addEventListener("input", () => {
+  if (!audio.duration) return;
+  audio.currentTime = (seekBar.value / 100) * audio.duration;
+});
+
+playBtn.addEventListener("click", async () => {
   if (audio.paused) {
     try {
       await audio.play();
-      musicIcon.className = "fa-solid fa-pause";
-      musicDots.classList.add("playing");
+      playIcon.className = "fa-solid fa-pause";
+      soundBars.classList.add("playing");
     } catch {
       showToast("Up thêm file music.mp3 lên repo để phát nhạc");
     }
   } else {
     audio.pause();
-    musicIcon.className = "fa-solid fa-play";
-    musicDots.classList.remove("playing");
+    playIcon.className = "fa-solid fa-play";
+    soundBars.classList.remove("playing");
+  }
+});
+
+muteBtn.addEventListener("click", () => {
+  audio.muted = !audio.muted;
+  muteIcon.className = audio.muted
+    ? "fa-solid fa-volume-xmark"
+    : "fa-solid fa-volume-high";
+});
+
+document.getElementById("prev-btn").addEventListener("click", () => {
+  audio.currentTime = 0;
+});
+
+document.getElementById("next-btn").addEventListener("click", () => {
+  if (audio.duration) {
+    audio.currentTime = Math.min(audio.duration - 1, audio.currentTime + 10);
   }
 });
 
 // ==========================================
-// 6. HẠT SÁNG NỀN MƯỢT 60FPS
+// 6. HIỆU ỨNG SAO RƠI NHẸ TRÊN NỀN ĐEN
 // ==========================================
-const canvas = document.getElementById("particles-canvas");
+const canvas = document.getElementById("starfield-canvas");
 const ctx = canvas.getContext("2d");
-const particles = [];
+const stars = [];
 
-function resize() {
+function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 }
-resize();
-window.addEventListener("resize", resize);
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
 
-for (let i = 0; i < 30; i++) {
-  particles.push({
+for (let i = 0; i < 65; i++) {
+  stars.push({
     x: Math.random() * canvas.width,
     y: Math.random() * canvas.height,
-    r: Math.random() * 1.4 + 0.4,
-    vx: (Math.random() - 0.5) * 0.2,
-    vy: -Math.random() * 0.3 - 0.08,
-    a: Math.random() * 0.45 + 0.12,
+    r: Math.random() * 1.45 + 0.35,
+    vy: Math.random() * 0.32 + 0.08,
+    vx: (Math.random() - 0.5) * 0.14,
+    alpha: Math.random() * 0.75 + 0.18,
   });
 }
 
-function renderParticles() {
+function drawStars() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (const p of particles) {
-    p.x += p.vx;
-    p.y += p.vy;
-    if (p.y < -10) {
-      p.y = canvas.height + 10;
-      p.x = Math.random() * canvas.width;
+  for (const s of stars) {
+    s.y += s.vy;
+    s.x += s.vx;
+    if (s.y > canvas.height + 6) {
+      s.y = -6;
+      s.x = Math.random() * canvas.width;
     }
-    if (p.x < -10) p.x = canvas.width + 10;
-    if (p.x > canvas.width + 10) p.x = -10;
+    if (s.x < -6) s.x = canvas.width + 6;
+    if (s.x > canvas.width + 6) s.x = -6;
 
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255, 255, 255, ${p.a})`;
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
     ctx.fill();
   }
-  requestAnimationFrame(renderParticles);
+  requestAnimationFrame(drawStars);
 }
-renderParticles();
+drawStars();
