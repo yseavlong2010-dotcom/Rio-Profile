@@ -24,7 +24,7 @@
 ---
 
 🔗 **Truy cập trang trực tiếp:**  
-👉 **[Mở Profile của Rio](https://ten-github-cua-ban.github.io/rio/)**
+👉 **[Mở Profile của Rio]([https://ten-github-cua-ban.github.io/rio](https://yseavlong2010-dotcom.github.io/Rio-Profile/)/)**
 
 </div>
 
