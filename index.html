@@ -4,25 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rio • @Rioysl</title>
-  <meta name="description" content="Trang cá nhân chính thức của Rio (@Rioysl). Tham gia nhóm Telegram ngay." />
+  <meta name="description" content="Trang cá nhân chính thức của Rio (@Rioysl). Tham gia nhóm Telegram." />
 
-  <!-- Open Graph khi gửi link lên Telegram, Zalo, Facebook -->
+  <!-- Open Graph -->
   <meta property="og:title" content="Rio • @Rioysl" />
-  <meta property="og:description" content="Tham gia cộng đồng Telegram chính thức cùng Rio." />
+  <meta property="og:description" content="Official Profile & Telegram Community." />
   <meta property="og:image" content="https://lh3.googleusercontent.com/d/1Zs2eR28v1IDJj8Kw4o53a9gPk97prnTp=s800" />
   <meta property="og:type" content="website" />
 
-  <!-- Google Fonts & Font Awesome -->
+  <!-- Google Fonts (Serif cổ điển + Sans tối giản + Mono cho số liệu) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="intro.css" />
 </head>
 <body class="intro-active">
-  <!-- INTRO VIDEO RIO -->
+  <!-- INTRO VIDEO RIO (Dùng chung intro.css & intro.js hiện có) -->
   <div class="intro-overlay" id="intro-overlay">
     <div class="intro-video-stage">
       <video
@@ -48,186 +48,229 @@
     </div>
   </div>
 
-  <!-- Nền lưới chấm tối + quầng sáng & hạt chuyển động -->
-  <div class="bg-grid"></div>
-  <div class="bg-glow bg-glow-top"></div>
-  <div class="bg-glow bg-glow-bottom"></div>
-  <canvas id="particles-canvas"></canvas>
+  <!-- Nền sao rơi cổ điển trên đen tuyền -->
+  <canvas id="starfield-canvas"></canvas>
+  <div class="vignette-layer"></div>
 
-  <main class="container">
-    <!-- Thanh trên cùng -->
-    <header class="top-bar fade-up" style="--delay: 0.05s">
-      <div class="clock-pill">
-        <span id="live-clock">00:00:00</span>
-        <i id="time-icon" class="fa-solid fa-moon"></i>
-      </div>
+  <main class="stack-wrapper">
+    <!-- THẺ 1: PROFILE CHÍNH + VIDEO AVATAR KIỂU TELEGRAM -->
+    <section class="glass-card profile-card fade-up" style="--delay: 0.08s">
+      <div class="card-bg-layer profile-backdrop"></div>
 
-      <div class="top-actions">
-        <button id="notif-btn" class="icon-btn" type="button" aria-label="Thông báo">
-          <i class="fa-regular fa-bell"></i>
-          <span class="notif-dot" id="notif-dot"></span>
+      <div class="profile-row">
+        <!-- Khung Avatar Video tròn -->
+        <button class="avatar-trigger" id="avatar-trigger" type="button" aria-label="Xem phóng to avatar">
+          <div class="avatar-ring">
+            <video
+              id="avatar-video"
+              class="avatar-media"
+              autoplay
+              loop
+              muted
+              playsinline
+              webkit-playsinline
+              poster="https://lh3.googleusercontent.com/d/1Zs2eR28v1IDJj8Kw4o53a9gPk97prnTp=s800"
+            >
+              <source src="avatar.mp4" type="video/mp4" />
+            </video>
+            <img
+              id="avatar-fallback"
+              class="avatar-media is-hidden"
+              src="https://lh3.googleusercontent.com/d/1Zs2eR28v1IDJj8Kw4o53a9gPk97prnTp=s800"
+              alt="Rio Avatar"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+          <span class="online-dot" title="Đang hoạt động"></span>
         </button>
-        <button id="menu-btn" class="icon-btn" type="button" aria-label="Menu tiện ích">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </div>
-    </header>
 
-    <!-- Khu vực Avatar & Tên -->
-    <section class="hero fade-up" style="--delay: 0.14s">
-      <div class="avatar-stage">
-        <div class="avatar-halo"></div>
-        <div class="orbit-ring" aria-hidden="true">
-          <span style="--i: 0">✚</span>
-          <span style="--i: 1">✚</span>
-          <span style="--i: 2">✚</span>
-          <span style="--i: 3">✚</span>
-          <span style="--i: 4">✚</span>
-          <span style="--i: 5">✚</span>
-          <span style="--i: 6">✚</span>
-          <span style="--i: 7">✚</span>
+        <!-- Thông tin Rio -->
+        <div class="profile-details">
+          <div class="name-line">
+            <h1 class="display-name">Rio</h1>
+            <div class="classic-badges" aria-label="Huy hiệu">
+              <span class="badge-item" title="Tài khoản chính thức">
+                <i class="fa-solid fa-circle-check"></i>
+              </span>
+              <span class="badge-item" title="Phiên bản 2026">
+                <i class="fa-regular fa-gem"></i>
+              </span>
+            </div>
+            <span class="mini-clock" id="live-clock">00:00</span>
+          </div>
+
+          <div class="meta-line">
+            <span class="meta-stat" title="Lượt xem xác thực theo IP">
+              <i class="fa-regular fa-eye"></i>
+              <span id="view-count">8.203</span>
+            </span>
+            <span class="meta-sep">•</span>
+            <button class="meta-copy" id="copy-handle-btn" type="button" title="Nhấn để sao chép @Rioysl">
+              @Rioysl
+            </button>
+            <span class="meta-sep">•</span>
+            <span class="meta-loc">
+              <i class="fa-solid fa-location-dot"></i> VN
+            </span>
+          </div>
+
+          <p class="classic-bio">Less noise, more presence.</p>
+
+          <div class="quick-links">
+            <a
+              href="https://t.me/+AkHzMcYfN2VhYTVl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mini-icon-btn"
+              title="Tham gia nhóm Telegram"
+              aria-label="Nhóm Telegram"
+            >
+              <i class="fa-brands fa-telegram"></i>
+            </a>
+            <button class="mini-icon-btn" id="share-btn" type="button" title="Chia sẻ liên kết" aria-label="Chia sẻ">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </button>
+            <button class="mini-icon-btn" id="ip-info-btn" type="button" title="Trạng thái IP" aria-label="Thông tin IP">
+              <i class="fa-solid fa-shield-halved"></i>
+            </button>
+          </div>
         </div>
-        <div class="avatar-frame">
-          <img
-            id="avatar-img"
-            src="https://lh3.googleusercontent.com/d/1Zs2eR28v1IDJj8Kw4o53a9gPk97prnTp=s800"
-            alt="Rio Avatar"
-            referrerpolicy="no-referrer"
-          />
-        </div>
       </div>
-
-      <div class="verified-pill">
-        <span>Rio</span>
-        <i class="fa-solid fa-circle-check verified-badge"></i>
-      </div>
-
-      <div class="title-block">
-        <h1 class="hero-title">
-          <span class="cross-ornament">⊹</span>
-          <span class="chrome-text">RIO</span>
-          <span class="cross-ornament">⊹</span>
-        </h1>
-        <div class="ember-row" aria-hidden="true">
-          <span style="--d: 0s"></span>
-          <span style="--d: 0.4s"></span>
-          <span style="--d: 0.8s"></span>
-          <span style="--d: 0.2s"></span>
-          <span style="--d: 0.6s"></span>
-        </div>
-      </div>
-
-      <button class="handle-chip" id="copy-handle-btn" type="button" title="Nhấn để sao chép @Rioysl">
-        <i class="fa-brands fa-telegram"></i>
-        <span>@Rioysl</span>
-        <i class="fa-regular fa-copy copy-icon"></i>
-      </button>
     </section>
 
-    <!-- Nút chính duy nhất: Tham gia nhóm Telegram -->
-    <section class="cta-section fade-up" style="--delay: 0.26s">
-      <a
-        href="https://t.me/+AkHzMcYfN2VhYTVl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="main-cta"
-      >
-        <span class="cta-sheen"></span>
-        <span class="cta-ornament">⊹</span>
-        <span class="cta-badge-icon">
-          <i class="fa-brands fa-telegram"></i>
+    <!-- THẺ 2: BANNER CỘNG ĐỒNG TELEGRAM -->
+    <section class="glass-card community-card fade-up" style="--delay: 0.2s">
+      <div class="card-bg-layer community-backdrop"></div>
+
+      <div class="community-top">
+        <span class="micro-label">OFFICIAL COMMUNITY</span>
+        <span class="micro-tag">
+          <i class="fa-brands fa-telegram"></i> telegram info
         </span>
-        <span class="cta-label">THAM GIA NHÓM TELEGRAM</span>
-        <i class="fa-solid fa-arrow-down cta-arrow"></i>
-        <span class="cta-ornament">⊹</span>
-      </a>
-    </section>
+      </div>
 
-    <!-- 3 Thẻ thống kê -->
-    <section class="stats-grid fade-up" style="--delay: 0.38s">
-      <!-- Lượt xem -->
-      <div class="stat-card card-crimson">
-        <div class="stat-icon-box">
-          <i class="fa-regular fa-eye"></i>
+      <div class="community-main">
+        <div class="tele-emblem">
+          <i class="fa-brands fa-telegram"></i>
         </div>
-        <div class="stat-meta">
-          <span class="stat-value" id="view-count">8.203</span>
-          <span class="stat-name">LƯỢT XEM</span>
-        </div>
-        <div class="mini-bars" aria-hidden="true">
-          <span style="height: 28%"></span>
-          <span style="height: 55%"></span>
-          <span style="height: 40%"></span>
-          <span style="height: 75%"></span>
-          <span style="height: 100%"></span>
+        <div class="community-text">
+          <div class="community-title-row">
+            <span class="community-name">Rio Telegram Group</span>
+            <span class="pill-tag">OFFICIAL</span>
+          </div>
+          <span class="community-sub">Quản trị bởi <strong>@Rioysl</strong> • Không gian kết nối trực tiếp</span>
         </div>
       </div>
 
-      <!-- Cập nhật -->
-      <div class="stat-card card-emerald">
-        <div class="stat-icon-box">
-          <i class="fa-solid fa-arrows-rotate"></i>
+      <div class="community-bottom">
+        <div class="activity-pill">
+          <span class="pulse-dot"></span>
+          <span>Đang mở công khai</span>
         </div>
-        <div class="stat-meta">
-          <span class="stat-value">2.026</span>
-          <span class="stat-name">CẬP NHẬT</span>
-        </div>
-        <svg class="mini-wave" viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M2,16 C16,18 22,8 36,12 C50,16 58,18 78,4" />
-        </svg>
-      </div>
 
-      <!-- Hạng #1 -->
-      <div class="stat-card card-amber">
-        <i class="fa-solid fa-crown crown-icon" aria-hidden="true"></i>
-        <div class="stat-icon-box">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div class="stat-meta">
-          <span class="stat-value">#1</span>
-          <span class="stat-name">RIO</span>
-        </div>
-        <svg class="mini-wave" viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M2,18 C18,16 26,8 42,14 C56,19 64,6 78,10" />
-        </svg>
+        <a
+          href="https://t.me/+AkHzMcYfN2VhYTVl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="join-btn"
+        >
+          <span>Tham gia nhóm</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
       </div>
     </section>
 
-    <footer class="footer fade-up" style="--delay: 0.48s">
-      <span>Official Profile • <strong>Rio</strong> (@Rioysl)</span>
+    <!-- THẺ 3: TRÌNH PHÁT NHẠC CỔ ĐIỂN NGANG -->
+    <section class="glass-card player-card fade-up" style="--delay: 0.32s">
+      <div class="card-bg-layer player-backdrop"></div>
+
+      <div class="player-top">
+        <button class="player-icon-btn" id="mute-btn" type="button" aria-label="Bật hoặc tắt tiếng">
+          <i class="fa-solid fa-volume-high" id="mute-icon"></i>
+        </button>
+
+        <div class="track-title" id="track-title">Nocturne — Rio</div>
+
+        <div class="sound-bars" id="sound-bars" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="player-controls-row">
+        <span class="time-text" id="current-time">0:00</span>
+
+        <input
+          type="range"
+          id="seek-bar"
+          class="seek-bar"
+          min="0"
+          max="100"
+          value="0"
+          step="0.1"
+          aria-label="Tua nhạc"
+        />
+
+        <span class="time-text" id="duration-time">0:00</span>
+
+        <div class="transport-group">
+          <button class="transport-btn" id="prev-btn" type="button" aria-label="Phát lại từ đầu">
+            <i class="fa-solid fa-backward-step"></i>
+          </button>
+          <button class="play-circle-btn" id="play-btn" type="button" aria-label="Phát hoặc tạm dừng">
+            <i class="fa-solid fa-play" id="play-icon"></i>
+          </button>
+          <button class="transport-btn" id="next-btn" type="button" aria-label="Tua nhanh 10 giây">
+            <i class="fa-solid fa-forward-step"></i>
+          </button>
+        </div>
+      </div>
+
+      <audio id="bg-music" loop preload="metadata">
+        <source src="music.mp3" type="audio/mpeg" />
+      </audio>
+    </section>
+
+    <footer class="classic-footer fade-up" style="--delay: 0.42s">
+      <span>© 2026 Rio</span>
+      <span>•</span>
+      <span>@Rioysl</span>
     </footer>
   </main>
 
-  <!-- Trình phát nhạc nổi góc phải dưới -->
-  <div class="music-dock">
-    <div class="music-note-box">
-      <i class="fa-solid fa-music"></i>
-    </div>
-    <div class="music-dots" id="music-dots">
-      <span></span><span></span><span></span><span></span>
-    </div>
-    <button class="music-btn" id="music-toggle" type="button" aria-label="Phát hoặc tạm dừng nhạc">
-      <i class="fa-solid fa-play" id="music-icon"></i>
-    </button>
-    <audio id="bg-music" loop preload="none">
-      <source src="music.mp3" type="audio/mpeg" />
-    </audio>
-  </div>
-
-  <!-- Modal Thông báo & Menu -->
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="modal-title">Thông báo</h3>
-        <button class="modal-close" id="modal-close" type="button" aria-label="Đóng">
-          <i class="fa-solid fa-xmark"></i>
+  <!-- Cửa sổ xem phóng to Video Avatar (giống Telegram) -->
+  <div class="avatar-lightbox" id="avatar-lightbox">
+    <div class="lightbox-inner">
+      <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Đóng">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <video
+        id="lightbox-video"
+        class="lightbox-media"
+        loop
+        muted
+        playsinline
+        webkit-playsinline
+        poster="https://lh3.googleusercontent.com/d/1Zs2eR28v1IDJj8Kw4o53a9gPk97prnTp=s800"
+      >
+        <source src="avatar.mp4" type="video/mp4" />
+      </video>
+      <img
+        id="lightbox-fallback"
+        class="lightbox-media is-hidden"
+        src="https://lh3.googleusercontent.com/d/1Zs2eR28v1IDJj8Kw4o53a9gPk97prnTp=s800"
+        alt="Rio Avatar"
+        referrerpolicy="no-referrer"
+      />
+      <div class="lightbox-caption">
+        <span>Rio • @Rioysl</span>
+        <button class="lightbox-mute" id="lightbox-mute" type="button">
+          <i class="fa-solid fa-volume-xmark"></i> Tiếng
         </button>
       </div>
-      <div class="modal-content" id="modal-content"></div>
     </div>
   </div>
 
-  <!-- Toast thông báo nhanh -->
+  <!-- Toast thông báo gọn -->
   <div class="toast" id="toast"></div>
 
   <script src="script.js"></script>
