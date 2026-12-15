@@ -1,0 +1,80 @@
+/* Tạm dừng animation trang chính khi intro đang phát */
+body.intro-active {
+  overflow: hidden;
+}
+
+body.intro-active .fade-up {
+  animation-play-state: paused;
+}
+
+/* Màn hình phủ Intro */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #040102;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease;
+}
+
+.intro-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Khung video vuông hòa mượt vào nền đen, không lộ viền */
+.intro-video-stage {
+  width: min(560px, 96vw);
+  max-height: 92vh;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 98%);
+  mask-image: radial-gradient(circle, #000 62%, transparent 98%);
+}
+
+.intro-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: transparent;
+}
+
+/* Cụm nút bật tiếng & bỏ qua góc phải dưới */
+.intro-controls {
+  position: absolute;
+  right: 18px;
+  bottom: 22px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.intro-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.75);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.intro-ctrl-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 110, 130, 0.7);
+  background: rgba(255, 80, 110, 0.16);
+}
